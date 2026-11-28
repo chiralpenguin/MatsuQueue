@@ -75,9 +75,10 @@ public class EventReactions {
         }
 
         if (Matsu.connectionManager.hasExcess(slot)) {
+            boolean queueEmpty = slot.getAssociatedQueues().values().stream().allMatch(q -> q.getQueue().isEmpty());
             Player lastExcessPlayer = Matsu.INSTANCE.getProxy().getPlayer(Matsu.connectionManager.getLastExcessAccount(slot)).get();
             lastExcessPlayer.disconnect(Component.text(Matsu.CONFIG.excessAccountKickMessage.replace("&", "\247")));
-            e.setInitialServer(Matsu.destinationServerInfo);
+            e.setInitialServer(queueEmpty ? Matsu.destinationServerInfo : Matsu.queueServerInfo);
             return;
         }
 
