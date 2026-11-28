@@ -1,9 +1,10 @@
 package me.someonelove.matsuqueue;
 
+import com.velocitypowered.api.event.ResultedEvent;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PostLoginEvent;
-import com.velocitypowered.api.event.connection.PreLoginEvent;
+import com.velocitypowered.api.event.connection.LoginEvent;
 import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent;
 import com.velocitypowered.api.event.player.ServerConnectedEvent;
 import com.velocitypowered.api.event.player.ServerPreConnectEvent;
@@ -101,21 +102,21 @@ public class EventReactions {
     }
 
     @Subscribe
-    public void preLogin(PreLoginEvent e) {
-        String hostname = e.getConnection().getRemoteAddress().getHostName();
-        InetAddress remoteAddress = e.getConnection().getRemoteAddress().getAddress();
+    public void preLogin(LoginEvent e) {
+        String hostname = e.getPlayer().getRemoteAddress().getHostName();
+        InetAddress remoteAddress = e.getPlayer().getRemoteAddress().getAddress();
         if (Matsu.connectionManager.getNumberConnected(remoteAddress) < Matsu.CONFIG.maxConcurrentAccounts) {
-            Matsu.connectionManager.addConnection(e.getUsername(), remoteAddress);
+            Matsu.connectionManager.addConnection(e.getPlayer().getUsername(), remoteAddress);
             return;
         }
 
-        IMatsuSlotCluster slot = MatsuSlotCluster.getSlotFromlPlayer(LuckPermsProvider.get().getUserManager().getUser(e.getUsername()));
+        IMatsuSlotCluster slot = MatsuSlotCluster.getSlotFromPlayer(e.getPlayer());
         if (!slot.needsQueueing()) {
-            Matsu.connectionManager.addExcessAccount(slot, e.getUsername(), remoteAddress);
+            Matsu.connectionManager.addExcessAccount(slot, e.getPlayer().getUsername(), remoteAddress);
             return;
         }
 
-        e.setResult(PreLoginEvent.PreLoginComponentResult.denied(Component.text(Matsu.CONFIG.excessAccountKickMessage.replace("&", "\247"))));
+        e.setResult(ResultedEvent.ComponentResult.denied(Component.text(Matsu.CONFIG.excessAccountKickMessage.replace("&", "\247"))));
     }
 
     @Subscribe
