@@ -1,5 +1,6 @@
 package me.someonelove.matsuqueue;
 
+import com.velocitypowered.api.proxy.Player;
 import me.someonelove.matsuqueue.queue.IMatsuSlotCluster;
 import me.someonelove.matsuqueue.queue.impl.MatsuSlotCluster;
 import net.luckperms.api.LuckPermsProvider;
@@ -64,6 +65,12 @@ public class ConnectionManager {
     }
 
     public String getLastExcessAccount(IMatsuSlotCluster slot) {
-        return excessAccounts.get(slot).getLast();
+        Iterator<String> it = excessAccounts.get(slot).descendingIterator();
+        while (it.hasNext()) {
+            String name = it.next();
+            Optional<Player> p = Matsu.INSTANCE.getProxy().getPlayer(name);
+            if (p.isPresent() && slot.getSlots().contains(p.get().getUniqueId())) return name;
+        }
+        return null;
     }
 }
